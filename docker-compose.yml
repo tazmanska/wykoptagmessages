@@ -1,0 +1,8 @@
+services:
+  wtm:
+    image: nginx:alpine
+    ports:
+      - "3210:80"
+    volumes:
+      - /volume1/docker/wykoptagmessages:/usr/share/nginx/html:ro
+    restart: unless-stopped

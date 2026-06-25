@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>WykopTagMessages</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── Ekran konfiguracji ─────────────────────────────────── -->
+  <section id="screen-config">
+    <div class="config-card">
+      <h1>Wykop<span>Tag</span></h1>
+      <p class="subtitle">Płynne czytanie komentarzy z tagu</p>
+
+      <div class="field">
+        <label for="input-tag">Tag</label>
+        <div class="tag-input-wrap">
+          <span class="tag-hash">#</span>
+          <input type="text" id="input-tag" placeholder="mecz"
+                 autocomplete="off" autocorrect="off"
+                 autocapitalize="off" spellcheck="false">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="input-appkey">App Key <a href="https://dev.wykop.pl" target="_blank" class="help-link">dev.wykop.pl →</a></label>
+        <input type="text" id="input-appkey" placeholder="twój appkey"
+               autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="input-secret">App Secret</label>
+        <input type="password" id="input-secret" placeholder="twój secret">
+      </div>
+
+      <div class="field">
+        <div class="speed-header">
+          <label for="input-speed">Prędkość przewijania</label>
+          <span class="speed-value" id="speed-display">0.6</span>
+        </div>
+        <div class="speed-row">
+          <span class="speed-label">Wolno</span>
+          <input type="range" id="input-speed" min="0.2" max="1.5" step="0.05" value="0.6">
+          <span class="speed-label">Szybko</span>
+        </div>
+      </div>
+
+      <div id="auth-error" class="auth-error" hidden></div>
+
+      <button id="btn-start" class="btn-primary">Połącz i start</button>
+    </div>
+  </section>
+
+  <!-- ── Ekran feedu ────────────────────────────────────────── -->
+  <section id="screen-feed" hidden>
+    <div id="tag-header">
+      <span id="tag-display"></span>
+      <button id="btn-settings" aria-label="Ustawienia" title="Ustawienia">⚙</button>
+    </div>
+
+    <div id="feed">
+      <div id="feed-inner">
+        <!-- wpisy dodawane przez JS -->
+      </div>
+    </div>
+
+    <div id="status-badge" hidden></div>
+
+    <button id="btn-live" hidden>Na żywo ▼</button>
+
+    <button id="btn-pause" aria-label="Pauza / Wznów">
+      <span id="pause-icon">⏸</span>
+    </button>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
