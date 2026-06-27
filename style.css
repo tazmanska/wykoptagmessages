@@ -351,15 +351,14 @@ input[type="range"] {
 .entry-media img {
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  min-height: 180px;
+  max-height: 70vh;
+  object-fit: contain;
   display: block;
+  background: #111;
 }
 
-.entry-media--gif img {
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-}
+.entry-media a { display: block; line-height: 0; }
 
 /* YouTube iframe — fixed 16:9 container */
 .entry-media--video {
@@ -448,11 +447,43 @@ input[type="range"] {
   z-index: 20;
   transition: background 0.15s, border-color 0.15s;
   touch-action: manipulation;
+  overflow: visible;
+}
+
+#progress-ring {
+  position: absolute;
+  inset: -5px;
+  width: 60px;
+  height: 60px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+#progress-ring circle {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 169.6;
+  stroke-dashoffset: 169.6;
+  stroke-linecap: round;
+  opacity: 0.85;
 }
 
 #btn-pause:hover {
   background: rgba(255, 87, 34, 0.25);
   border-color: var(--accent);
+}
+
+/* Pulsing glow = waiting for new entries */
+#btn-pause.is-waiting {
+  border-color: #4caf50;
+  animation: waiting-pulse 1.6s ease-out infinite;
+}
+
+@keyframes waiting-pulse {
+  0%   { box-shadow: 0 0 0 0   rgba(76, 175, 80, 0.7); }
+  70%  { box-shadow: 0 0 0 14px rgba(76, 175, 80, 0); }
+  100% { box-shadow: 0 0 0 0   rgba(76, 175, 80, 0); }
 }
 
 /* Paused state overlay hint */

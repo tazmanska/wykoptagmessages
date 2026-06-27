@@ -112,9 +112,11 @@ const btnSettings  = $('btn-settings');
 const feedEl       = $('feed');
 const feedInner    = $('feed-inner');
 const statusBadge  = $('status-badge');
-const btnPause     = $('btn-pause');
-const pauseIcon    = $('pause-icon');
-const btnLive      = $('btn-live');
+const btnPause         = $('btn-pause');
+const pauseIcon        = $('pause-icon');
+const btnLive          = $('btn-live');
+const progressRingCirc = document.querySelector('#progress-ring circle');
+const RING_CIRC        = 169.6; // 2π × r(27)
 
 // ── APP STATE ─────────────────────────────────────────────────────────────────
 
@@ -125,6 +127,7 @@ let pollTimer        = null;
 let prefetching      = false;
 let lastEntryEl      = null;
 let _expectedScrollTop = 0;   // what scrollTop should be after last auto-tick
+let _scrollAccum      = 0;   // sub-pixel accumulator for speeds < 1
 let _totalEntries    = 0;
 
 const MAX_ENTRIES       = 20;
@@ -148,13 +151,15 @@ function makeMediaHtml(media) {
   if (!media) return '';
   if (media.type === 'image') {
     return `<div class="entry-media">` +
+      `<a href="${esc(media.url)}" target="_blank" rel="noopener noreferrer">` +
       `<img src="${esc(media.url)}" loading="lazy" alt="" decoding="async">` +
-      `</div>`;
+      `</a></div>`;
   }
   if (media.type === 'gif') {
     return `<div class="entry-media entry-media--gif">` +
+      `<a href="${esc(media.url)}" target="_blank" rel="noopener noreferrer">` +
       `<img src="${esc(media.url)}" loading="lazy" alt="">` +
-      `<span class="media-badge">GIF</span>` +
+      `</a><span class="media-badge">GIF</span>` +
       `</div>`;
   }
   if (media.type === 'youtube') {
@@ -234,8 +239,14 @@ function tick() {
     return;
   }
 
-  feedEl.scrollTop += S.speed;
-  _expectedScrollTop = feedEl.scrollTop;
+  _scrollAccum += S.speed;
+  if (_scrollAccum >= 1) {
+    const step = Math.floor(_scrollAccum);
+    _scrollAccum -= step;
+    feedEl.scrollTop += step;
+    _expectedScrollTop = feedEl.scrollTop;
+    updateProgressRing();
+  }
 
   // Pre-fetch when nearing end
   if (!prefetching) {
@@ -272,7 +283,7 @@ async function prefetch() {
 
 function enterWaiting() {
   state = 'WAITING';
-  showBadge('Oczekiwanie na nowe wpisy...');
+  btnPause.classList.add('is-waiting');
 
   // Scroll so last entry is at the top of the viewport
   const target = lastEntryEl
@@ -325,9 +336,11 @@ function startScrolling() {
   state = 'SCROLLING';
   pauseIcon.textContent = '⏸';
   document.body.classList.remove('is-paused');
+  btnPause.classList.remove('is-waiting');
   hideBadge();
   hideLiveBtn();
   _expectedScrollTop = feedEl.scrollTop;
+  _scrollAccum = 0;
   if (!rafId) rafId = requestAnimationFrame(tick);
 }
 
@@ -359,6 +372,12 @@ function updateLiveBtn() {
 }
 
 function hideLiveBtn() { btnLive.hidden = true; }
+
+function updateProgressRing() {
+  const scrollable = feedEl.scrollHeight - feedEl.clientHeight;
+  const progress   = scrollable > 0 ? Math.min(feedEl.scrollTop / scrollable, 1) : 0;
+  progressRingCirc.style.strokeDashoffset = RING_CIRC * (1 - progress);
+}
 
 // ── BADGE ─────────────────────────────────────────────────────────────────────
 
@@ -455,8 +474,8 @@ btnSettings.addEventListener('click', showConfig);
 btnPause.addEventListener('click', togglePause);
 btnLive.addEventListener('click', jumpToLive);
 
-// Show/hide "Na żywo" button when user manually scrolls while paused
 feedEl.addEventListener('scroll', () => {
+  updateProgressRing();
   if (state === 'PAUSED') updateLiveBtn();
 }, { passive: true });
 
